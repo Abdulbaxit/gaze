@@ -405,7 +405,8 @@ struct Ring: Shape {
         var p = Path()
         for i in 0..<4 {
             let start = Angle.degrees(Double(i) * 90 + gap / 2)
-            p.move(to: CGPoint(x: centre.x + r * cos(start.radians), y: centre.y + r * sin(start.radians)))
+            let angle = CGFloat(start.radians)   // CGFloat, so cos and sin aren't ambiguous on Apple silicon
+            p.move(to: CGPoint(x: centre.x + r * cos(angle), y: centre.y + r * sin(angle)))
             p.addRelativeArc(center: centre, radius: r, startAngle: start, delta: .degrees(90 - gap))
         }
         return p
