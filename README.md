@@ -1,5 +1,7 @@
 ![Gaze: unlock your Mac by looking at it](docs/banner.png)
 
+[![Build](https://github.com/Abdulbaxit/gaze/actions/workflows/build.yml/badge.svg)](https://github.com/Abdulbaxit/gaze/actions/workflows/build.yml)
+
 Unlock your Mac by looking at it. A small menu-bar app for macOS 14+ that uses the built-in
 camera, runs entirely on your Mac (nothing leaves it), and works on Intel Macs too.
 
@@ -83,6 +85,9 @@ Camera, Accessibility and keychain access across rebuilds. Without one it falls 
 signing, and macOS asks for permissions again after every rebuild. Set `GAZE_SIGN_IDENTITY` to
 pick a certificate.
 
+`swift test` runs the tests. `scripts/release.sh` builds a universal app (Apple silicon and Intel)
+in `dist/Gaze-<version>.zip` for GitHub Releases, signed ad hoc.
+
 Handy while developing:
 
 - `Gaze --selftest photo1.jpg photo2.jpg` checks recognition on still photos and prints how
@@ -95,6 +100,11 @@ Handy while developing:
 - `open build/Gaze.app --args --settings` opens Settings at launch.
 
 Logs are in `~/Library/Logs/Gaze.log`. They never contain the password.
+
+## Contributing
+
+Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Please report security
+problems privately, as [SECURITY.md](SECURITY.md) explains. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Credits
 
