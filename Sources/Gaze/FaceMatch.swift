@@ -46,6 +46,7 @@ struct FaceTemplate: Codable {
 struct BlinkDetector {
     private var history: [Double] = []
     private var closedAt: TimeInterval?
+    private var shutTooLong = false   // waits for the eyes to open before watching again
     private(set) var blinked = false
 
     mutating func feed(_ openness: Double?, at time: TimeInterval) {
@@ -60,7 +61,10 @@ struct BlinkDetector {
                 closedAt = nil
             } else if time - start > 0.7 {
                 closedAt = nil   // eyes shut too long, or looking down: not a blink
+                shutTooLong = true
             }
+        } else if shutTooLong {
+            if openness > open * 0.8 { shutTooLong = false }
         } else if openness < open * 0.6 {
             closedAt = time
         }
