@@ -1,0 +1,20 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: swift test
+      - name: Build the universal app
+        run: scripts/release.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Gaze
+          path: dist/*.zip
