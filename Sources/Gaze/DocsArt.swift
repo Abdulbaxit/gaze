@@ -24,6 +24,23 @@ enum DocsArt {
         return 0
     }
 
+    /// `Gaze --render-icon <folder.iconset>`: the app icon at every size macOS wants. Turn it into
+    /// Resources/AppIcon.icns with `iconutil -c icns <folder.iconset> -o Resources/AppIcon.icns`.
+    static func renderIcon(to folder: URL) -> Int32 {
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for points in [16, 32, 128, 256, 512] {
+            for density in [1, 2] {
+                let renderer = ImageRenderer(content: AppIcon(size: CGFloat(points * density)))
+                renderer.scale = 1
+                let name = density == 1 ? "icon_\(points)x\(points).png" : "icon_\(points)x\(points)@2x.png"
+                guard let image = renderer.cgImage,
+                      let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]),
+                      (try? data.write(to: folder.appendingPathComponent(name))) != nil else { return 1 }
+            }
+        }
+        return 0
+    }
+
     // MARK: - Timelines
 
     private static let phaseSpring = Spring(duration: 0.34, bounce: 0.22)   // FaceIDCard's .animation
@@ -289,6 +306,50 @@ struct PosedCard: View {
 }
 
 // MARK: - Scenes
+
+/// The app icon: the card's face in its corner brackets, glowing white on the wallpaper's colours,
+/// on macOS's icon grid (an 824-point rounded square on a 1024-point canvas, with a soft shadow).
+struct AppIcon: View {
+    let size: CGFloat   // pixels; drawn at scale 1
+
+    var body: some View {
+        let u = size / 1024
+        let tile = 824 * u
+        let corner = 185.4 * u
+        // Small sizes get a bigger face and thicker lines, so they stay readable at 16 pixels.
+        let glyph = size <= 64 ? tile * 0.66 : tile * 0.54
+        let line = max(glyph * (size <= 64 ? 0.085 : 0.066), 1.2)
+        ZStack {
+            RoundedRectangle(cornerRadius: corner, style: .continuous)
+                .fill(LinearGradient(colors: [Color(red: 0.16, green: 0.22, blue: 0.56), Color(red: 0.36, green: 0.15, blue: 0.5)],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+                .overlay {
+                    ZStack {
+                        RadialGradient(colors: [Color(red: 0.12, green: 0.62, blue: 0.75).opacity(0.7), .clear],
+                                       center: UnitPoint(x: 0.1, y: 1), startRadius: 0, endRadius: tile * 0.75)
+                        RadialGradient(colors: [Color(red: 0.86, green: 0.36, blue: 0.7).opacity(0.5), .clear],
+                                       center: UnitPoint(x: 0.95, y: 0), startRadius: 0, endRadius: tile * 0.7)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
+                }
+                .overlay(RoundedRectangle(cornerRadius: corner, style: .continuous)
+                    .strokeBorder(.white.opacity(0.16), lineWidth: max(2 * u, 0.5)))
+                .frame(width: tile, height: tile)
+                .shadow(color: .black.opacity(0.28), radius: 12 * u, y: 10 * u)
+            ZStack {
+                Brackets(radius: 0.25, closed: 0)
+                    .stroke(.white, style: StrokeStyle(lineWidth: line, lineCap: .round, lineJoin: .round))
+                Eyes()
+                    .stroke(.white, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                NoseAndMouth(smile: 1)
+                    .stroke(.white, style: StrokeStyle(lineWidth: line, lineCap: .round, lineJoin: .round))
+            }
+            .frame(width: glyph, height: glyph)
+            .shadow(color: .white.opacity(0.45), radius: 16 * u)
+        }
+        .frame(width: size, height: size)
+    }
+}
 
 /// A made-up wallpaper: deep blue to violet with two soft glows.
 private struct Wallpaper: View {

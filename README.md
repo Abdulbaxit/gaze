@@ -90,6 +90,8 @@ Handy while developing:
 - `Gaze --render-card <folder>` saves the lock-screen card in each state as a PNG.
 - `Gaze --render-docs docs` redraws this README's banner, GIFs and picture from the card's own
   shapes and springs (no screen recording needed).
+- `Gaze --render-icon AppIcon.iconset` draws the app icon at every size; then
+  `iconutil -c icns AppIcon.iconset -o Resources/AppIcon.icns`.
 - `open build/Gaze.app --args --settings` opens Settings at launch.
 
 Logs are in `~/Library/Logs/Gaze.log`. They never contain the password.

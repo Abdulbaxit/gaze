@@ -3,6 +3,9 @@ import AppKit
 if CommandLine.arguments.count > 1, CommandLine.arguments[1] == "--selftest" {
     exit(SelfTest.run(Array(CommandLine.arguments.dropFirst(2))))
 }
+if CommandLine.arguments.count > 2, CommandLine.arguments[1] == "--render-icon" {
+    exit(MainActor.assumeIsolated { DocsArt.renderIcon(to: URL(fileURLWithPath: CommandLine.arguments[2])) })
+}
 if CommandLine.arguments.count > 2, CommandLine.arguments[1] == "--render-docs" {
     exit(MainActor.assumeIsolated { DocsArt.render(to: URL(fileURLWithPath: CommandLine.arguments[2])) })
 }
