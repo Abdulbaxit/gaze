@@ -1,0 +1,36 @@
+name: Bug report
+description: Something doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: For anything that could help someone unlock a Mac that isn't theirs, please use **Security → Report a vulnerability** instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what Gaze did instead.
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: macOS 15.6
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: Mac
+      placeholder: MacBook Pro 13-inch, 2019 (Intel)
+  - type: input
+    id: version
+    attributes:
+      label: Gaze version or commit
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The lines from ~/Library/Logs/Gaze.log around the problem. The log never contains your password.
+      render: text
